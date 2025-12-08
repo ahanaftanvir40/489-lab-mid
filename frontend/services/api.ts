@@ -1,4 +1,3 @@
-// API Service for Bangladesh Landmarks
 const BASE_URL = 'https://labs.anontech.info/cse489/t3/api.php';
 const IMAGE_BASE_URL = 'https://labs.anontech.info/cse489/t3/';
 
@@ -32,9 +31,6 @@ class ApiService {
     this.baseUrl = BASE_URL;
   }
 
-  /**
-   * Retrieve all landmarks
-   */
   async getLandmarks(): Promise<ApiLandmark[]> {
     try {
       const response = await fetch(this.baseUrl, {
@@ -67,9 +63,7 @@ class ApiService {
     }
   }
 
-  /**
-   * Create a new landmark
-   */
+
   async createLandmark(landmark: CreateLandmarkRequest): Promise<{ id: string }> {
     try {
       const formData = new FormData();
@@ -77,7 +71,7 @@ class ApiService {
       formData.append('lat', landmark.lat.toString());
       formData.append('lon', landmark.lon.toString());
       
-      // Handle image upload
+      
       if (landmark.image) {
         const imageUri = typeof landmark.image === 'string' ? landmark.image : '';
         
@@ -113,12 +107,8 @@ class ApiService {
     }
   }
 
-  /**
-   * Update an existing landmark
-   */
   async updateLandmark(landmark: UpdateLandmarkRequest): Promise<any> {
     try {
-      // For PUT requests with x-www-form-urlencoded
       const params = new URLSearchParams();
       params.append('id', landmark.id);
       params.append('title', landmark.title);
@@ -145,9 +135,6 @@ class ApiService {
     }
   }
 
-  /**
-   * Delete a landmark (if endpoint exists)
-   */
   async deleteLandmark(id: string): Promise<any> {
     try {
       const response = await fetch(`${this.baseUrl}?id=${id}`, {

@@ -1,5 +1,3 @@
-// Theme colors and constants
-
 export const Colors = {
   primary: '#2563eb',
   primaryDark: '#1e40af',

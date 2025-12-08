@@ -1,9 +1,5 @@
 // Utility functions for image processing and validation
-
 export const resizeImage = async (uri: string): Promise<string> => {
-  // In a real implementation, this would use expo-image-manipulator
-  // to resize images to 800x600 before upload
-  // For UI purposes, we'll return the original URI
   return uri;
 };
 
@@ -23,7 +19,7 @@ export const calculateDistance = (
   lat2: number,
   lon2: number
 ): number => {
-  const R = 6371; // Radius of Earth in kilometers
+  const R = 6371;
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
   const a =

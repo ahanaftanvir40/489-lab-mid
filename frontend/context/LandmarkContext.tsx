@@ -16,7 +16,6 @@ interface LandmarkContextType {
 
 const LandmarkContext = createContext<LandmarkContextType | undefined>(undefined);
 
-// Helper function to convert API landmark to app landmark
 const convertApiToLandmark = (apiLandmark: ApiLandmark): Landmark => {
   return {
     id: apiLandmark.id,
@@ -33,7 +32,6 @@ export const LandmarkProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [selectedLandmark, setSelectedLandmark] = useState<Landmark | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Fetch landmarks from API on mount
   useEffect(() => {
     refreshLandmarks();
   }, []);
@@ -62,7 +60,6 @@ export const LandmarkProvider: React.FC<{ children: ReactNode }> = ({ children }
         image: landmark.image,
       });
 
-      // Refresh landmarks to get the newly created one
       await refreshLandmarks();
     } catch (error) {
       console.error('Failed to add landmark:', error);
@@ -88,7 +85,6 @@ export const LandmarkProvider: React.FC<{ children: ReactNode }> = ({ children }
         image: updatedData.image,
       });
 
-      // Refresh landmarks to get updated data
       await refreshLandmarks();
     } catch (error) {
       console.error('Failed to update landmark:', error);
@@ -103,7 +99,6 @@ export const LandmarkProvider: React.FC<{ children: ReactNode }> = ({ children }
       setIsLoading(true);
       await apiService.deleteLandmark(id);
       
-      // Remove from local state
       setLandmarks(landmarks.filter(landmark => landmark.id !== id));
       if (selectedLandmark?.id === id) {
         setSelectedLandmark(null);
