@@ -310,7 +310,7 @@ This project was created for CSE489 Lab Mid-term assignment.
 
 - **Developer**: Ahanaf Tanvir
 - **Course**: CSE489
-- **Institution**: NSU
+- **Institution**: BRACU
 
 ## 📞 Support
 
