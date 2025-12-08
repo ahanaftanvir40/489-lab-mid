@@ -35,7 +35,6 @@ export default function NewEntry() {
   useFocusEffect(
     useCallback(() => {
       if (selectedLandmark) {
-        console.log('Editing landmark:', selectedLandmark.title, 'ID:', selectedLandmark.id);
         setTitle(selectedLandmark.title);
         setLatitude(selectedLandmark.latitude.toString());
         setLongitude(selectedLandmark.longitude.toString());
