@@ -8,16 +8,19 @@ import {
   TouchableOpacity,
   Alert,
   Dimensions,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { useLandmarks } from '../../context/LandmarkContext';
 import { Landmark } from '../../types/landmark';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Swipeable } from 'react-native-gesture-handler';
+import { router } from 'expo-router';
 
 const { width } = Dimensions.get('window');
 
 export default function Records() {
-  const { landmarks, deleteLandmark } = useLandmarks();
+  const { landmarks, deleteLandmark, isLoading, refreshLandmarks, setSelectedLandmark } = useLandmarks();
 
   const handleDelete = useCallback((landmark: Landmark) => {
     Alert.alert(
@@ -28,9 +31,13 @@ export default function Records() {
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => {
-            deleteLandmark(landmark.id);
-            Alert.alert('Success', 'Landmark deleted successfully');
+          onPress: async () => {
+            try {
+              await deleteLandmark(landmark.id);
+              Alert.alert('Success', 'Landmark deleted successfully');
+            } catch (error) {
+              Alert.alert('Error', 'Failed to delete landmark. Please try again.');
+            }
           },
         },
       ]
@@ -38,8 +45,9 @@ export default function Records() {
   }, [deleteLandmark]);
 
   const handleEdit = useCallback((landmark: Landmark) => {
-    Alert.alert('Edit', `Edit functionality for "${landmark.title}" would navigate to form`);
-  }, []);
+    setSelectedLandmark(landmark);
+    router.push('/(tabs)/new-entry');
+  }, [setSelectedLandmark]);
 
   const renderRightActions = (landmark: Landmark) => {
     return (
@@ -107,11 +115,20 @@ export default function Records() {
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
-      <MaterialIcons name="location-off" size={64} color="#d1d5db" />
-      <Text style={styles.emptyText}>No landmarks yet</Text>
-      <Text style={styles.emptySubtext}>
-        Add your first landmark using the New Entry tab
-      </Text>
+      {isLoading ? (
+        <>
+          <ActivityIndicator size="large" color="#2563eb" />
+          <Text style={styles.emptyText}>Loading landmarks...</Text>
+        </>
+      ) : (
+        <>
+          <MaterialIcons name="location-off" size={64} color="#d1d5db" />
+          <Text style={styles.emptyText}>No landmarks yet</Text>
+          <Text style={styles.emptySubtext}>
+            Add your first landmark using the New Entry tab
+          </Text>
+        </>
+      )}
     </View>
   );
 
@@ -130,6 +147,14 @@ export default function Records() {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={renderEmpty}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading}
+            onRefresh={refreshLandmarks}
+            colors={['#2563eb']}
+            tintColor="#2563eb"
+          />
+        }
       />
     </View>
   );

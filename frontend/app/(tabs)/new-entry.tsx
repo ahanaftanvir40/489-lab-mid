@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState} from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,8 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { useLandmarks } from '../../context/LandmarkContext';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
 
 export default function NewEntry() {
   const { addLandmark, selectedLandmark, updateLandmark, setSelectedLandmark } = useLandmarks();
@@ -27,17 +29,23 @@ export default function NewEntry() {
   const [imageUri, setImageUri] = useState('');
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingLandmarkId, setEditingLandmarkId] = useState<string | null>(null);
 
-  useEffect(() => {
-    // If editing an existing landmark
-    if (selectedLandmark) {
-      setTitle(selectedLandmark.title);
-      setLatitude(selectedLandmark.latitude.toString());
-      setLongitude(selectedLandmark.longitude.toString());
-      setDescription(selectedLandmark.description || '');
-      setImageUri(selectedLandmark.image);
-    }
-  }, [selectedLandmark]);
+  useFocusEffect(
+    useCallback(() => {
+      if (selectedLandmark) {
+        console.log('Editing landmark:', selectedLandmark.title, 'ID:', selectedLandmark.id);
+        setTitle(selectedLandmark.title);
+        setLatitude(selectedLandmark.latitude.toString());
+        setLongitude(selectedLandmark.longitude.toString());
+        setDescription(selectedLandmark.description || '');
+        setImageUri(selectedLandmark.image);
+        setIsEditing(true);
+        setEditingLandmarkId(selectedLandmark.id);
+      }
+    }, [selectedLandmark])
+  );
 
   const requestLocationPermission = async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();
@@ -149,19 +157,18 @@ export default function NewEntry() {
         image: imageUri,
       };
 
-      if (selectedLandmark) {
-        updateLandmark(selectedLandmark.id, landmarkData);
+      if (isEditing && editingLandmarkId) {
+        await updateLandmark(editingLandmarkId, landmarkData);
         Alert.alert('Success', 'Landmark updated successfully');
-        setSelectedLandmark(null);
       } else {
-        addLandmark(landmarkData);
+        await addLandmark(landmarkData);
         Alert.alert('Success', 'Landmark added successfully');
       }
 
-      // Reset form
       resetForm();
     } catch (error) {
-      Alert.alert('Error', 'Failed to save landmark. Please try again.');
+      console.error('Error saving landmark:', error);
+      Alert.alert('Error', 'Failed to save landmark. Please check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -173,6 +180,8 @@ export default function NewEntry() {
     setLongitude('');
     setDescription('');
     setImageUri('');
+    setIsEditing(false);
+    setEditingLandmarkId(null);
     setSelectedLandmark(null);
   };
 
@@ -311,7 +320,7 @@ export default function NewEntry() {
               <>
                 <MaterialIcons name="check" size={24} color="#ffffff" />
                 <Text style={styles.buttonText}>
-                  {selectedLandmark ? 'Update' : 'Add'} Landmark
+                  {isEditing ? 'Update' : 'Add'} Landmark
                 </Text>
               </>
             )}

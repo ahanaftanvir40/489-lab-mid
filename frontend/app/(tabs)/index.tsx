@@ -1,15 +1,17 @@
 import React, { useRef, useMemo, useCallback, useState } from 'react';
-import { View, StyleSheet, Text, Image, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, Text, Image, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useLandmarks } from '../../context/LandmarkContext';
 import { Landmark } from '../../types/landmark';
 import { MaterialIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 
 export default function Overview() {
-  const { landmarks, deleteLandmark, setSelectedLandmark, selectedLandmark } = useLandmarks();
+  const { landmarks, deleteLandmark, setSelectedLandmark, selectedLandmark, isLoading } = useLandmarks();
   const bottomSheetRef = useRef<BottomSheet>(null);
   const [activeMarker, setActiveMarker] = useState<Landmark | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Bangladesh center coordinates
   const BANGLADESH_CENTER = {
@@ -42,10 +44,17 @@ export default function Overview() {
           {
             text: 'Delete',
             style: 'destructive',
-            onPress: () => {
-              deleteLandmark(activeMarker.id);
-              bottomSheetRef.current?.close();
-              Alert.alert('Success', 'Landmark deleted successfully');
+            onPress: async () => {
+              setIsDeleting(true);
+              try {
+                await deleteLandmark(activeMarker.id);
+                bottomSheetRef.current?.close();
+                Alert.alert('Success', 'Landmark deleted successfully');
+              } catch (error) {
+                Alert.alert('Error', 'Failed to delete landmark. Please try again.');
+              } finally {
+                setIsDeleting(false);
+              }
             },
           },
         ]
@@ -55,8 +64,10 @@ export default function Overview() {
 
   const handleEdit = useCallback(() => {
     if (activeMarker) {
-      // Navigation to edit screen would go here
-      Alert.alert('Edit', `Edit functionality for "${activeMarker.title}" would navigate to form`);
+      // Close the bottom sheet
+      bottomSheetRef.current?.close();
+      // Navigate to the new-entry tab (the form will auto-populate with selectedLandmark)
+      router.push('/(tabs)/new-entry');
     }
   }, [activeMarker]);
 
