@@ -300,7 +300,6 @@ npx expo start --clear
 - [ ] Implement landmark favorites
 - [ ] Add distance calculation from current location
 - [ ] Real-time updates with WebSocket
-- [ ] Export landmarks to CSV/JSON
 
 ## 📄 License
 
